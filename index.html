@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navidad - Notaria Castillo</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #000;
+            font-family: 'Georgia', serif;
+        }
+
+        /* Guirnalda de adornos del código anterior */
+        .guirnalda {
+            position: fixed; top: 0; width: 100%; height: 60px; 
+            background: linear-gradient(to bottom, rgba(0,50,0,0.8), transparent); 
+            border-top: 5px solid gold; text-align: center; 
+            line-height: 50px; z-index: 50; pointer-events: none;
+            font-size: 30px;
+        }
+
+        #video-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        video {
+            width: 100%; height: 100%; object-fit: cover;
+            display: none;
+        }
+
+        /* Contenedor de contenido central */
+        #capa-final {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 100; text-align: center; color: white; padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #mensaje-texto {
+            opacity: 0; transition: opacity 2s ease;
+            text-shadow: 2px 2px 15px rgba(0,0,0,1);
+            background: rgba(0,0,0,0.4); padding: 20px; border-radius: 15px;
+        }
+
+        #firma-notaria {
+            opacity: 0; transition: opacity 2s ease;
+            color: #D4AF37; font-size: 2.5rem; margin-top: 20px;
+            font-weight: bold; text-shadow: 0 0 10px rgba(0,0,0,1);
+        }
+
+        #img-notaria {
+            margin-top: 25px; width: 280px; max-width: 80%;
+            opacity: 0; transition: opacity 2s ease;
+            border: 3px solid #D4AF37; border-radius: 10px;
+            box-shadow: 0 0 30px rgba(212,175,55,0.5);
+        }
+
+        #btn-iniciar {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 1000; padding: 20px 40px; font-size: 1.3rem;
+            background: radial-gradient(circle, #b30000, #660000);
+            color: white; border: 2px solid #D4AF37; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 0 20px gold;
+        }
+
+        /* Ajustes para móviles */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            p { font-size: 1.1rem; }
+            #firma-notaria { font-size: 1.8rem; }
+            .guirnalda { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="btn-iniciar">VER TARJETA NAVIDEÑA</button>
+
+    <div class="guirnalda">🎄 ✨ 🎀 ✨ 🎄 ✨ 🎀 ✨ 🎄</div>
+
+    <audio id="musica" src="navidad.mp3" loop></audio>
+
+    <div id="video-container">
+        <video id="vid-brillo" src="brillo.mp4" muted playsinline></video>
+        <video id="vid-arbol" src="arbol.mp4" muted playsinline></video>
+    </div>
+
+    <div id="capa-final">
+        <div id="mensaje-texto">
+            <h1>¡Feliz Navidad!</h1>
+            <p>Que la paz y la armonía de la Navidad llenen su corazón de alegría.<br>
+            Gracias por confiar en nuestro trabajo.</p>
+        </div>
+        
+        <div id="firma-notaria">Notaria Castillo</div>
+        
+        <img src="notaria.jpeg" id="img-notaria">
+    </div>
+
+    <script>
+        const btn = document.getElementById('btn-iniciar');
+        const vid1 = document.getElementById('vid-brillo');
+        const vid2 = document.getElementById('vid-arbol');
+        const musica = document.getElementById('musica');
+        const mensaje = document.getElementById('mensaje-texto');
+        const firma = document.getElementById('firma-notaria');
+        const logo = document.getElementById('img-notaria');
+
+        btn.addEventListener('click', () => {
+            btn.style.display = 'none';
+            musica.play();
+
+            // Video 1: Brillo inicia en seg 05
+            vid1.style.display = 'block';
+            vid1.currentTime = 5;
+            vid1.play();
+
+            vid1.onended = () => {
+                vid1.style.display = 'none';
+                vid2.style.display = 'block';
+                vid2.currentTime = 4; // Video 2 inicia en seg 04
+                vid2.play();
+
+                // Ciclo infinito Video 2: del seg 4 al 10
+                vid2.addEventListener('timeupdate', function() {
+                    if (this.currentTime >= 10) {
+                        this.currentTime = 4;
+                        this.play();
+                    }
+                });
+
+                // SECUENCIA DE TIEMPOS:
+                // 1. Sale el mensaje principal (2 segundos después de iniciar el árbol)
+                setTimeout(() => {
+                    mensaje.style.opacity = '1';
+                    
+                    // 2. Sale el texto "Notaria Castillo" al finalizar el texto anterior
+                    setTimeout(() => {
+                        firma.style.opacity = '1';
+                        
+                        // 3. Sale la imagen notaria.jpeg (5 segundos después de la firma)
+                        setTimeout(() => {
+                            logo.style.opacity = '1';
+                        }, 5000);
+
+                    }, 2500); // Tiempo para leer el mensaje principal
+
+                }, 2000);
+            };
+        });
+    </script>
+</body>
+</html>
